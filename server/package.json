@@ -12,12 +12,12 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "start:topWorkplaces": "npm run start:topWorkplaces:ts",
-    "start:topWorkplaces:ts": "ts-node src/scripts/top-workplaces.ts",
+    "start:topWorkplaces:ts": "ts-node src/scripts/run-with-server.ts top-workplaces",
     "start:topWorkers": "npm run start:topWorkers:ts",
-    "start:topWorkers:ts": "ts-node src/scripts/top-workers.ts",
+    "start:topWorkers:ts": "ts-node src/scripts/run-with-server.ts top-workers",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test:e2e": "jest --config ../test/jest-e2e.json",
-    "test:scripts": "npm install --prefix ../test && cd ../test && npx jest --config ./jest-basic.json"
+    "test:scripts": "npm install --prefix ../test --no-audit --no-fund && cd ../test && npx jest --config ./jest-basic.json"
   },
   "dependencies": {
     "@nestjs/common": "^10.0.0",

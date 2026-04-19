@@ -4,7 +4,12 @@
   "testEnvironment": "node",
   "testRegex": "basic-functionality\\.spec\\.ts$",
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": "<rootDir>/tsconfig.json"
+      }
+    ]
   },
   "reporters": [["default", { "summaryThreshold": 1 }]]
 }
