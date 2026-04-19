@@ -56,7 +56,7 @@ export function queryParameters(parameters: { page: Page; whereFilter?: any }): 
   const { page, whereFilter } = parameters;
   return {
     take: page.size,
-    skip: page.num * page.size,
+    skip: (page.num - 1) * page.size,
     where: {
       shard: page.shard ?? DEFAULT_SHARD,
       ...(whereFilter ? whereFilter : {}),
