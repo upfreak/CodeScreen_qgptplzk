@@ -1,6 +1,6 @@
 import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Typography, Button, CircularProgress, Box } from "@mui/material";
+import { Typography, Button, CircularProgress, Box, Alert } from "@mui/material";
 import { CURRENT_WORKER_ID } from "../App";
 import ShiftCard from "./ShiftCard";
 import type { Shift } from "../types";
@@ -44,6 +44,11 @@ const AvailableShifts: React.FC<AvailableShiftsProps> = ({ workplaceById }) => {
       <Typography variant="h6" gutterBottom>
         Available Shifts
       </Typography>
+      {claimMutation.isError ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Could not claim this shift. Please try again.
+        </Alert>
+      ) : null}
 
       {availableShifts.length === 0 ? (
         <Typography color="textSecondary">No available shifts</Typography>

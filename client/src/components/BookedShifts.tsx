@@ -1,6 +1,6 @@
 import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Typography, Button, CircularProgress, Box } from "@mui/material";
+import { Typography, Button, CircularProgress, Box, Alert } from "@mui/material";
 import { CURRENT_WORKER_ID } from "../App";
 import ShiftCard from "./ShiftCard";
 import type { Shift } from "../types";
@@ -43,6 +43,11 @@ const BookedShifts: React.FC<BookedShiftsProps> = ({ workplaceById }) => {
       <Typography variant="h6" gutterBottom>
         My Booked Shifts
       </Typography>
+      {cancelMutation.isError ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Could not cancel this shift. Please try again.
+        </Alert>
+      ) : null}
 
       {bookedShifts.length === 0 ? (
         <Typography color="textSecondary">No booked shifts</Typography>

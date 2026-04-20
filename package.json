@@ -10,6 +10,7 @@
     "setup:server": "cd server && npm install",
     "setup:client": "cd client && npm install",
     "setup": "npm run setup:server && npm run setup:client",
+    "verify": "npm run server:build && cd server && npm run test:scripts && cd ../client && npm run build && npm run lint",
     "server:build": "cd server && npm run build",
     "server:start": "cd server && npm run start",
     "server:start:dev": "cd server && npm run start:dev",
