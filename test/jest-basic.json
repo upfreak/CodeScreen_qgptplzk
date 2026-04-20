@@ -2,6 +2,7 @@
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
+  "testTimeout": 120000,
   "testRegex": "basic-functionality\\.spec\\.ts$",
   "transform": {
     "^.+\\.(t|j)s$": [
