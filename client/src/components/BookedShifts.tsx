@@ -3,29 +3,31 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Typography, Button, CircularProgress, Box } from "@mui/material";
 import { CURRENT_WORKER_ID } from "../App";
 import ShiftCard from "./ShiftCard";
-import { PaginatedResponse, Shift } from "../types";
-import { mockHourlyPay } from "../utils/mocked-pay";
+import type { Shift } from "../types";
 import axios from "axios";
+import { fetchAllPages } from "../api/paginated-fetch";
 
-const BookedShifts: React.FC = () => {
+interface BookedShiftsProps {
+  workplaceById: Record<number, string>;
+}
+
+const BookedShifts: React.FC<BookedShiftsProps> = ({ workplaceById }) => {
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["booked-shifts"],
-    queryFn: () => axios.get<PaginatedResponse<Shift>>(`/api/shifts`),
+  const { data: bookedShifts = [], isLoading, isError } = useQuery({
+    queryKey: ["booked-shifts", CURRENT_WORKER_ID],
+    queryFn: () =>
+      fetchAllPages<Shift>(`/api/shifts?workerId=${CURRENT_WORKER_ID}`),
   });
 
   const cancelMutation = useMutation({
     mutationFn: (shiftId: number) => {
-      return axios.post<Shift>(`/api/shifts/${shiftId}/cancel`, {
-        workerId: CURRENT_WORKER_ID,
-      });
+      return axios.post(`/api/shifts/${shiftId}/cancel`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["available-shifts"] });
       queryClient.invalidateQueries({ queryKey: ["booked-shifts"] });
     },
-    onError: () => {},
   });
 
   if (isLoading) {
@@ -35,8 +37,6 @@ const BookedShifts: React.FC = () => {
   if (isError) {
     return <Typography color="error">Error loading shifts</Typography>;
   }
-
-  const bookedShifts = data?.data.data.filter((shift) => shift.workerId) ?? [];
 
   return (
     <div>
@@ -52,8 +52,10 @@ const BookedShifts: React.FC = () => {
             <ShiftCard
               key={shift.id}
               shift={shift}
+              workplaceName={workplaceById[shift.workplaceId]}
               actionButton={
                 <Button
+                  color="warning"
                   onClick={() => cancelMutation.mutate(shift.id)}
                   disabled={cancelMutation.isPending}
                 >

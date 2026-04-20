@@ -3,23 +3,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Typography, Button, CircularProgress, Box } from "@mui/material";
 import { CURRENT_WORKER_ID } from "../App";
 import ShiftCard from "./ShiftCard";
-import { PaginatedResponse, Shift } from "../types";
-import { mockHourlyPay } from "../utils/mocked-pay";
+import type { Shift } from "../types";
 import axios from "axios";
+import { fetchAllPages } from "../api/paginated-fetch";
 
-const AvailableShifts: React.FC = () => {
+interface AvailableShiftsProps {
+  workplaceById: Record<number, string>;
+}
+
+const AvailableShifts: React.FC<AvailableShiftsProps> = ({ workplaceById }) => {
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isError } = useQuery({
+  const { data: availableShifts = [], isLoading, isError } = useQuery({
     queryKey: ["available-shifts"],
-    queryFn: () => {
-      return axios.get<PaginatedResponse<Shift>>(`/api/shifts`);
-    },
+    queryFn: () => fetchAllPages<Shift>("/api/shifts?workerId=null"),
   });
 
   const claimMutation = useMutation({
     mutationFn: (shiftId: number) => {
-      return axios.post<Shift>(`/api/shifts/${shiftId}/claim`, {
+      return axios.post(`/api/shifts/${shiftId}/claim`, {
         workerId: CURRENT_WORKER_ID,
       });
     },
@@ -27,7 +29,6 @@ const AvailableShifts: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["available-shifts"] });
       queryClient.invalidateQueries({ queryKey: ["booked-shifts"] });
     },
-    onError: () => {},
   });
 
   if (isLoading) {
@@ -37,8 +38,6 @@ const AvailableShifts: React.FC = () => {
   if (isError) {
     return <Typography color="error">Error loading shifts</Typography>;
   }
-
-  const availableShifts = data?.data.data.filter((shift) => !shift.workerId) ?? [];
 
   return (
     <div>
@@ -54,6 +53,7 @@ const AvailableShifts: React.FC = () => {
             <ShiftCard
               key={shift.id}
               shift={shift}
+              workplaceName={workplaceById[shift.workplaceId]}
               actionButton={
                 <Button
                   onClick={() => claimMutation.mutate(shift.id)}

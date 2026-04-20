@@ -1,9 +1,24 @@
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Container, Grid, Typography, Paper } from "@mui/material";
 import AvailableShifts from "./AvailableShifts";
 import BookedShifts from "./BookedShifts";
+import type { Workplace } from "../types";
+import { fetchAllPages } from "../api/paginated-fetch";
+
+function buildWorkplaceNameMap(workplaces: Workplace[]): Record<number, string> {
+  return Object.fromEntries(workplaces.map((w) => [w.id, w.name]));
+}
 
 const ShiftDashboard: React.FC = () => {
+  const { data: workplaceById = {} } = useQuery({
+    queryKey: ["workplaces-map"],
+    queryFn: async () => {
+      const all = await fetchAllPages<Workplace>("/api/workplaces");
+      return buildWorkplaceNameMap(all);
+    },
+  });
+
   return (
     <Container maxWidth="xl" sx={{ py: 6 }}>
       <Typography
@@ -32,7 +47,7 @@ const ShiftDashboard: React.FC = () => {
               border: "1px solid rgba(255,255,255,0.2)",
             }}
           >
-            <AvailableShifts />
+            <AvailableShifts workplaceById={workplaceById} />
           </Paper>
         </Grid>
         <Grid item xs={12} md={6}>
@@ -46,7 +61,7 @@ const ShiftDashboard: React.FC = () => {
               border: "1px solid rgba(255,255,255,0.2)",
             }}
           >
-            <BookedShifts />
+            <BookedShifts workplaceById={workplaceById} />
           </Paper>
         </Grid>
       </Grid>

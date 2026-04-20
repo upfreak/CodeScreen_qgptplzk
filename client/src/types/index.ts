@@ -15,6 +15,7 @@ export interface Shift {
   createdAt: string;
   startAt: string;
   endAt: string;
+  jobType: string;
   workplaceId: number;
   workerId: number | null;
   cancelledAt: string | null;
